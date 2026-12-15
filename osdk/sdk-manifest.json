@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-com-etzhayyim-app-lawy-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiComEtzhayyimAppLawyer",
+  "ontologySha256": "9b2fc61ae05e10498096a5aa9ae62dbaed54eafb90fc4bc23c49b40a4839843c",
+  "ontologyMetadataSha256": "77a51b7c41b1444a40490275c4ff06a100c0112b185dd58dba3ba90cd998a637",
+  "sdkTreeSha256": "f6560c8c61389948d20da0a47d34fe76eca84e589bc4de1e8ca364be7cde95ea",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "84f64c456a516c87a32fa4e7cf794e0529bed37a545f07f4ea8a1500231dc169"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "ffa85fc608e07af52dd5cb2011453b6b0e58b1eef27a56e7da94832060dd2346"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "381361ec1f77699cd9d72b5c62094fa5579315ead9497ec05519a62d9ef17b7e"
+    },
+    {
+      "path": "sdk/ontology/actions/finalizeDraft.ts",
+      "sha256": "669f0431df4655eb7cf2bb8100bac81ee3960cc0d632d0f547e877a9871677f8"
+    },
+    {
+      "path": "sdk/ontology/actions/freezeBrandManifest.ts",
+      "sha256": "af028f99cc9358886036e73833d2df7555712f7272b213704e8fce8aabbadbc0"
+    },
+    {
+      "path": "sdk/ontology/actions/openMatter.ts",
+      "sha256": "7d82c51f4c690e203c78a0897d4247fbca446e90d10463806d1d88a82eb0a8bf"
+    },
+    {
+      "path": "sdk/ontology/actions/probeRelayHealth.ts",
+      "sha256": "574e24f8d5d1349b65bfc163af2906947fd64530a7b4bff4de776101cebba824"
+    },
+    {
+      "path": "sdk/ontology/actions/revokeGrant.ts",
+      "sha256": "aa75dc264e5d3de41bf11f0bcb20052595a8bd608c0e85b27c41526f6a8a3bba"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "47821619feb455981d291f3d2f149e0eeea72f9c6ca5e9e198ff2f9419eb3db2"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "ac9478f3b6abd7b9c29ff19b9f4210eacd524891a1cdca9caa2f9fc066014bf1"
+    },
+    {
+      "path": "sdk/ontology/objects/BrandManifest.ts",
+      "sha256": "996dcf69ae0472a9334860a836f1bf6aeafaed6297112461cab85698b0c386b0"
+    },
+    {
+      "path": "sdk/ontology/objects/DispatcherRelay.ts",
+      "sha256": "1ddf39502e3041838e293e325cd4f7efd812021d97e3b396124d594eed90137c"
+    },
+    {
+      "path": "sdk/ontology/objects/DraftDocument.ts",
+      "sha256": "b59893f746e81171bc5a15a78c14d35303eb87277a66a8227b7ff6549538e64c"
+    },
+    {
+      "path": "sdk/ontology/objects/GrantRecord.ts",
+      "sha256": "a688f21b5cba6c5e07811540c2ef7563a79f8144fea0378ddc446d891bac1a1a"
+    },
+    {
+      "path": "sdk/ontology/objects/MatterRecord.ts",
+      "sha256": "0ec815d5ec4ede6baf11365db7e1e1b478aca1540beb7b079a41f7b69c41280d"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
