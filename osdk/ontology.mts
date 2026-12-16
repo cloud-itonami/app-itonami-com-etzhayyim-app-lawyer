@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-com-etzhayyim-app-lawyer under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objMatterRecord = defineObject({
   apiName: "MatterRecord",
   displayName: "Matter Record",
   pluralDisplayName: "Matter Records",
-  description: "A legal matter tracked through the portal, representing a case or engagement that flows through the dispatcher relay.",
+  description: "A legal matter tracked through the etzhayyim lawyer portal, representing the full lifecycle from intake to resolution.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,38 +136,16 @@ export const objMatterRecord = defineObject({
     entityId: str(),
     matterTitle: str(),
     matterStatus: str(),
-    matterCategory: str(),
-    matterOpenedAt: ts(),
-    matterClosedAt: ts(),
-    matterPriority: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objGrantRecord = defineObject({
-  apiName: "GrantRecord",
-  displayName: "Grant Record",
-  pluralDisplayName: "Grant Records",
-  description: "An authorization grant issued through the portal, controlling access to matter resources via the dispatcher relay.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    grantScope: str(),
-    grantIssuedAt: ts(),
-    grantExpiresAt: ts(),
-    grantRevoked: bool(),
-    grantLevel: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    openedAt: ts(),
+    priorityLevel: int(),
+    isUrgent: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,46 +155,50 @@ export const objDraftDocument = defineObject({
   apiName: "DraftDocument",
   displayName: "Draft Document",
   pluralDisplayName: "Draft Documents",
-  description: "A draft artifact produced within the portal, pending review or relay to the dispatcher.",
+  description: "A working draft artifact associated with a matter, subject to finalize-before-freeze governance.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    draftTitle: str(),
     draftContent: str(),
-    draftCreatedAt: ts(),
-    draftUpdatedAt: ts(),
-    draftFinalized: bool(),
     draftVersion: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isFinalized: bool(),
+    lastModifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objDispatcherRelay = defineObject({
-  apiName: "DispatcherRelay",
-  displayName: "Dispatcher Relay",
-  pluralDisplayName: "Dispatcher Relays",
-  description: "The edge facade relay boundary that forwards /xrpc requests to dispatcher.etzhayyim.com without local judgment.",
+export const objGrantRecord = defineObject({
+  apiName: "GrantRecord",
+  displayName: "Grant Record",
+  pluralDisplayName: "Grant Records",
+  description: "An access grant record controlling who may view or act on a matter, with revocation capability.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    relayEndpoint: str(),
-    relayActive: bool(),
-    relayLatencyMs: dbl(),
-    relayLastHealthCheck: ts(),
-    relayRequestCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    grantedTo: str(),
+    grantScope: str(),
+    grantedAt: ts(),
+    isRevoked: bool(),
+    revokedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,27 +208,56 @@ export const objBrandManifest = defineObject({
   apiName: "BrandManifest",
   displayName: "Brand Manifest",
   pluralDisplayName: "Brand Manifests",
-  description: "The frozen brand manifest artifact that defines the etzhayyim brand identity for this portal copy.",
+  description: "A frozen brand manifest artifact that locks the etzhayyim visual and structural identity for the portal.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    manifestBrandName: str(),
-    manifestFrozenAt: ts(),
-    manifestIsicCode: str(),
-    manifestActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    manifestDigest: str(),
+    isFrozen: bool(),
+    frozenAt: ts(),
+    brandVersion: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkMatterHasDraft = defineLink({
-  apiName: "matterHasDraft",
+export const objDispatcherRelay = defineObject({
+  apiName: "DispatcherRelay",
+  displayName: "Dispatcher Relay",
+  pluralDisplayName: "Dispatcher Relays",
+  description: "The edge relay endpoint that proxies requests to dispatcher.etzhayyim.com, with health probe tracking.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    relayHost: str(),
+    isHealthy: bool(),
+    lastProbeAt: ts(),
+    probeLatencyMs: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkMatterHasDrafts = defineLink({
+  apiName: "matterHasDrafts",
   one: {
     object: objMatterRecord,
     metadata: {
@@ -224,8 +279,8 @@ export const linkMatterHasDraft = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMatterHasGrant = defineLink({
-  apiName: "matterHasGrant",
+export const linkMatterHasGrants = defineLink({
+  apiName: "matterHasGrants",
   one: {
     object: objMatterRecord,
     metadata: {
@@ -247,105 +302,132 @@ export const linkMatterHasGrant = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGrantAuthorizesRelay = defineLink({
-  apiName: "grantAuthorizesRelay",
-  one: {
-    object: objGrantRecord,
-    metadata: {
-      apiName: "authorizedRelays",
-      displayName: "authorizedRelays",
-      pluralDisplayName: "authorizedRelays",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDispatcherRelay,
-    metadata: {
-      apiName: "authorizingGrant",
-      displayName: "authorizingGrant",
-      pluralDisplayName: "authorizingGrant",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkBrandManifestGovernsRelay = defineLink({
-  apiName: "brandManifestGovernsRelay",
-  one: {
-    object: objBrandManifest,
-    metadata: {
-      apiName: "governedRelays",
-      displayName: "governedRelays",
-      pluralDisplayName: "governedRelays",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDispatcherRelay,
-    metadata: {
-      apiName: "governingManifest",
-      displayName: "governingManifest",
-      pluralDisplayName: "governingManifest",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDraftBelongsToMatter = defineLink({
-  apiName: "draftBelongsToMatter",
+export const linkDraftValidatedByManifest = defineLink({
+  apiName: "draftValidatedByManifest",
   one: {
     object: objDraftDocument,
     metadata: {
-      apiName: "parentMatters",
-      displayName: "parentMatters",
-      pluralDisplayName: "parentMatters",
+      apiName: "validatedManifests",
+      displayName: "validatedManifests",
+      pluralDisplayName: "validatedManifests",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBrandManifest,
+    metadata: {
+      apiName: "validatingDraft",
+      displayName: "validatingDraft",
+      pluralDisplayName: "validatingDraft",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkMatterRoutedViaRelay = defineLink({
+  apiName: "matterRoutedViaRelay",
+  one: {
+    object: objMatterRecord,
+    metadata: {
+      apiName: "relayEndpoints",
+      displayName: "relayEndpoints",
+      pluralDisplayName: "relayEndpoints",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDispatcherRelay,
+    metadata: {
+      apiName: "routedMatter",
+      displayName: "routedMatter",
+      pluralDisplayName: "routedMatter",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkGrantScopedToManifest = defineLink({
+  apiName: "grantScopedToManifest",
+  one: {
+    object: objGrantRecord,
+    metadata: {
+      apiName: "scopedManifests",
+      displayName: "scopedManifests",
+      pluralDisplayName: "scopedManifests",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBrandManifest,
+    metadata: {
+      apiName: "scopingGrant",
+      displayName: "scopingGrant",
+      pluralDisplayName: "scopingGrant",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "etzhayyimLawyerPortalToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "etzhayyimLawyerPortalGovernedRecords",
+      displayName: "etzhayyimLawyerPortalGovernedRecords",
+      pluralDisplayName: "etzhayyimLawyerPortalGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objMatterRecord,
     metadata: {
-      apiName: "childDrafts",
-      displayName: "childDrafts",
-      pluralDisplayName: "childDrafts",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "etzhayyimLawyerPortalToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "etzhayyimLawyerPortalDomainItems",
+      displayName: "etzhayyimLawyerPortalDomainItems",
+      pluralDisplayName: "etzhayyimLawyerPortalDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMatterRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionOpenMatter = defineCreateObjectAction({
   objectType: objMatterRecord,
   apiName: "open-matter",
   displayName: "Open Matter",
-  description: "Creates a new matter record with initial status set to open and records the opening timestamp.",
+  description: "Creates a new matter record and sets its status to open, initiating the legal matter lifecycle.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     matterTitle: reqStr(),
     matterStatus: reqStr(),
-    matterCategory: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRevokeGrant = defineCreateObjectAction({
-  objectType: objGrantRecord,
-  apiName: "revoke-grant",
-  displayName: "Revoke Grant",
-  description: "Marks an existing grant record as revoked, immediately invalidating its authorization scope.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    grantScope: reqStr(),
-    grantIssuedAt: reqTs(),
-    grantExpiresAt: reqTs(),
+    openedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,32 +440,13 @@ export const actionFinalizeDraft = defineCreateObjectAction({
   objectType: objDraftDocument,
   apiName: "finalize-draft",
   displayName: "Finalize Draft",
-  description: "Marks a draft document as finalized, incrementing the version counter and recording the finalization timestamp.",
+  description: "Marks a draft document as finalized, computing its validation digest and locking further edits.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    draftTitle: reqStr(),
     draftContent: reqStr(),
-    draftCreatedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionProbeRelayHealth = defineCreateObjectAction({
-  objectType: objDispatcherRelay,
-  apiName: "probe-relay-health",
-  displayName: "Probe Relay Health",
-  description: "Executes a health check against the dispatcher relay endpoint and updates the last health check timestamp and latency measurement.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    relayEndpoint: reqStr(),
-    relayActive: reqBool(),
-    relayLatencyMs: reqDbl(),
+    draftVersion: reqInt(),
+    isFinalized: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,13 +459,51 @@ export const actionFreezeBrandManifest = defineCreateObjectAction({
   objectType: objBrandManifest,
   apiName: "freeze-brand-manifest",
   displayName: "Freeze Brand Manifest",
-  description: "Records the freeze timestamp on the brand manifest, locking the etzhayyim brand identity for this portal copy.",
+  description: "Freezes the brand manifest making it immutable, recording the frozen timestamp and digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    manifestBrandName: reqStr(),
-    manifestFrozenAt: reqTs(),
-    manifestIsicCode: reqStr(),
+    manifestDigest: reqStr(),
+    isFrozen: reqBool(),
+    frozenAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRevokeGrant = defineCreateObjectAction({
+  objectType: objGrantRecord,
+  apiName: "revoke-grant",
+  displayName: "Revoke Grant",
+  description: "Revokes an active access grant, setting isRevoked to true and recording the revocation timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    grantedTo: reqStr(),
+    grantScope: reqStr(),
+    grantedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionProbeRelayHealth = defineCreateObjectAction({
+  objectType: objDispatcherRelay,
+  apiName: "probe-relay-health",
+  displayName: "Probe Relay Health",
+  description: "Executes a health probe against the dispatcher relay endpoint, updating health status and latency metrics.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    relayHost: reqStr(),
+    isHealthy: reqBool(),
+    lastProbeAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

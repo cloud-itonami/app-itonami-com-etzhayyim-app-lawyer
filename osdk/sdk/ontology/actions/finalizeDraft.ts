@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace finalizeDraft {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,34 +29,10 @@ export namespace finalizeDraft {
       nullable: false;
       type: 'string';
     };
-    draftCreatedAt: {
-      displayName: 'DraftCreatedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    draftFinalized: {
-      displayName: 'DraftFinalized';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    draftTitle: {
-      displayName: 'DraftTitle';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    draftUpdatedAt: {
-      displayName: 'DraftUpdatedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     draftVersion: {
       displayName: 'DraftVersion';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
     egressPermitted: {
@@ -77,6 +59,30 @@ export namespace finalizeDraft {
       nullable: false;
       type: 'string';
     };
+    isFinalized: {
+      displayName: 'IsFinalized';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    lastModifiedAt: {
+      displayName: 'LastModifiedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -92,22 +98,16 @@ export namespace finalizeDraft {
   };
 
   /**
-   * Marks a draft document as finalized, incrementing the version counter and recording the finalization timestamp.
+   * Marks a draft document as finalized, computing its validation digest and locking further edits.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly draftContent: ActionParam.PrimitiveType<'string'>;
 
-    readonly draftCreatedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly draftFinalized?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly draftTitle: ActionParam.PrimitiveType<'string'>;
-
-    readonly draftUpdatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly draftVersion?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly draftVersion: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -117,6 +117,14 @@ export namespace finalizeDraft {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isFinalized: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly lastModifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
@@ -125,7 +133,7 @@ export namespace finalizeDraft {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a draft document as finalized, incrementing the version counter and recording the finalization timestamp.
+     * Marks a draft document as finalized, computing its validation digest and locking further edits.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: finalizeDraft.Params,
@@ -140,30 +148,31 @@ export namespace finalizeDraft {
 }
 
 /**
- * Marks a draft document as finalized, incrementing the version counter and recording the finalization timestamp.
+ * Marks a draft document as finalized, computing its validation digest and locking further edits.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} draftContent
- * @param {ActionParam.PrimitiveType<"timestamp">} draftCreatedAt
- * @param {ActionParam.PrimitiveType<"boolean">} [draftFinalized]
- * @param {ActionParam.PrimitiveType<"string">} draftTitle
- * @param {ActionParam.PrimitiveType<"timestamp">} [draftUpdatedAt]
- * @param {ActionParam.PrimitiveType<"integer">} [draftVersion]
+ * @param {ActionParam.PrimitiveType<"integer">} draftVersion
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} isFinalized
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface finalizeDraft extends ActionDefinition<finalizeDraft.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'finalizeDraft';
-    description: 'Marks a draft document as finalized, incrementing the version counter and recording the finalization timestamp.';
+    description: 'Marks a draft document as finalized, computing its validation digest and locking further edits.';
     displayName: 'Finalize Draft';
     modifiedEntities: {
       DraftDocument: {

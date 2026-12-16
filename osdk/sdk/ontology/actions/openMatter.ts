@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace openMatter {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,29 +47,11 @@ export namespace openMatter {
       nullable: false;
       type: 'string';
     };
-    matterCategory: {
-      displayName: 'MatterCategory';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    matterClosedAt: {
-      displayName: 'MatterClosedAt';
+    isUrgent: {
+      displayName: 'IsUrgent';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    matterOpenedAt: {
-      displayName: 'MatterOpenedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    matterPriority: {
-      displayName: 'MatterPriority';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      type: 'boolean';
     };
     matterStatus: {
       displayName: 'MatterStatus';
@@ -75,6 +63,30 @@ export namespace openMatter {
       displayName: 'MatterTitle';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    openedAt: {
+      displayName: 'OpenedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    priorityLevel: {
+      displayName: 'PriorityLevel';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,9 +104,11 @@ export namespace openMatter {
   };
 
   /**
-   * Creates a new matter record with initial status set to open and records the opening timestamp.
+   * Creates a new matter record and sets its status to open, initiating the legal matter lifecycle.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -105,17 +119,19 @@ export namespace openMatter {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly matterCategory: ActionParam.PrimitiveType<'string'>;
-
-    readonly matterClosedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly matterOpenedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly matterPriority?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly isUrgent?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly matterStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly matterTitle: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly openedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly priorityLevel?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace openMatter {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new matter record with initial status set to open and records the opening timestamp.
+     * Creates a new matter record and sets its status to open, initiating the legal matter lifecycle.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: openMatter.Params,
@@ -140,30 +156,32 @@ export namespace openMatter {
 }
 
 /**
- * Creates a new matter record with initial status set to open and records the opening timestamp.
+ * Creates a new matter record and sets its status to open, initiating the legal matter lifecycle.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} matterCategory
- * @param {ActionParam.PrimitiveType<"timestamp">} [matterClosedAt]
- * @param {ActionParam.PrimitiveType<"timestamp">} [matterOpenedAt]
- * @param {ActionParam.PrimitiveType<"integer">} [matterPriority]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isUrgent]
  * @param {ActionParam.PrimitiveType<"string">} matterStatus
  * @param {ActionParam.PrimitiveType<"string">} matterTitle
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} openedAt
+ * @param {ActionParam.PrimitiveType<"integer">} [priorityLevel]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface openMatter extends ActionDefinition<openMatter.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'openMatter';
-    description: 'Creates a new matter record with initial status set to open and records the opening timestamp.';
+    description: 'Creates a new matter record and sets its status to open, initiating the legal matter lifecycle.';
     displayName: 'Open Matter';
     modifiedEntities: {
       MatterRecord: {

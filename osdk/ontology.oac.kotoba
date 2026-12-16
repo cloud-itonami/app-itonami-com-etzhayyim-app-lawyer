@@ -6,103 +6,122 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-com-etzhayyim-app-lawyer")
   (:iri-base "https://itonami.cloud/ns/etzhayyim-lawyer-portal#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :etzhayyim-lawyer-portal/MatterRecord
     (:extends [:kotoba/Resource])
-    (:implements [:etzhayyim-lawyer-portal/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :etzhayyim-lawyer-portal/entityId)
-    (:required [:etzhayyim-lawyer-portal/entityId :etzhayyim-lawyer-portal/matterTitle :etzhayyim-lawyer-portal/matterStatus :etzhayyim-lawyer-portal/matterCategory :etzhayyim-lawyer-portal/matterOpenedAt :etzhayyim-lawyer-portal/matterClosedAt :etzhayyim-lawyer-portal/matterPriority])
-    (:invariant "A MatterRecord with matterActive=true must have matterOpenedAt set and matterClosedAt unset; a closed matter must have matterActive=false.")
-    (:meaning "Governs the state transitions of a MatterRecord from open through in-review to closed."))
-
-  (class :etzhayyim-lawyer-portal/GrantRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:etzhayyim-lawyer-portal/DomainGovernedArtifact])
-    (:primary-key :etzhayyim-lawyer-portal/entityId)
-    (:required [:etzhayyim-lawyer-portal/entityId :etzhayyim-lawyer-portal/grantScope :etzhayyim-lawyer-portal/grantIssuedAt :etzhayyim-lawyer-portal/grantExpiresAt :etzhayyim-lawyer-portal/grantRevoked :etzhayyim-lawyer-portal/grantLevel])
-    (:invariant "A GrantRecord with grantRevoked=false must have grantExpiresAt in the future relative to the current time; a revoked grant must never author")
-    (:meaning "Enforces that a GrantRecord authorizes access to a DispatcherRelay only within its declared scope and validity window."))
+    (:required [:etzhayyim-lawyer-portal/entityId :etzhayyim-lawyer-portal/matterTitle :etzhayyim-lawyer-portal/matterStatus :etzhayyim-lawyer-portal/openedAt :etzhayyim-lawyer-portal/priorityLevel :etzhayyim-lawyer-portal/isUrgent])
+    (:invariant "A MatterRecord may only transition from open to in-progress, and from in-progress to frozen or closed; frozen records are immutable.")
+    (:meaning "Governs the state transitions of MatterRecord ensuring only valid lifecycle paths are taken."))
 
   (class :etzhayyim-lawyer-portal/DraftDocument
     (:extends [:kotoba/Resource])
-    (:implements [:etzhayyim-lawyer-portal/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :etzhayyim-lawyer-portal/entityId)
-    (:required [:etzhayyim-lawyer-portal/entityId :etzhayyim-lawyer-portal/draftTitle :etzhayyim-lawyer-portal/draftContent :etzhayyim-lawyer-portal/draftCreatedAt :etzhayyim-lawyer-portal/draftUpdatedAt :etzhayyim-lawyer-portal/draftFinalized :etzhayyim-lawyer-portal/draftVersion])
-    (:invariant "A DraftDocument with draftFinalized=true must have draftVersion >= 1; any subsequent edit after finalization must create a new DraftDocument")
-    (:meaning "Tracks the version history of a DraftDocument and ensures monotonic version increments."))
+    (:required [:etzhayyim-lawyer-portal/entityId :etzhayyim-lawyer-portal/draftContent :etzhayyim-lawyer-portal/draftVersion :etzhayyim-lawyer-portal/isFinalized :etzhayyim-lawyer-portal/lastModifiedAt])
+    (:invariant "A DraftDocument with isFinalized=false must not have a non-null validationDigest; finalization is irreversible.")
+    (:meaning "Enforces that a DraftDocument must be finalized before its validation digest can be used in execution contexts."))
 
-  (class :etzhayyim-lawyer-portal/DispatcherRelay
+  (class :etzhayyim-lawyer-portal/GrantRecord
     (:extends [:kotoba/Resource])
-    (:implements [:etzhayyim-lawyer-portal/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :etzhayyim-lawyer-portal/entityId)
-    (:required [:etzhayyim-lawyer-portal/entityId :etzhayyim-lawyer-portal/relayEndpoint :etzhayyim-lawyer-portal/relayActive :etzhayyim-lawyer-portal/relayLatencyMs :etzhayyim-lawyer-portal/relayLastHealthCheck :etzhayyim-lawyer-portal/relayRequestCount])
-    (:invariant "A DispatcherRelay with relayActive=true must have relayEndpoint set to a valid URL; a relay with relayActive=false must reject all forwarded")
-    (:meaning "Enforces the thin-edge facade constraint that the DispatcherRelay performs no local judgment and only forwards requests."))
+    (:required [:etzhayyim-lawyer-portal/entityId :etzhayyim-lawyer-portal/grantedTo :etzhayyim-lawyer-portal/grantScope :etzhayyim-lawyer-portal/grantedAt :etzhayyim-lawyer-portal/isRevoked :etzhayyim-lawyer-portal/revokedAt])
+    (:invariant "Once isRevoked=true on a GrantRecord, revokedAt must be non-null and the grant is permanently inactive.")
+    (:meaning "Ensures that revoked grants cannot be reactivated and that revocation is always timestamped."))
 
   (class :etzhayyim-lawyer-portal/BrandManifest
     (:extends [:kotoba/Resource])
-    (:implements [:etzhayyim-lawyer-portal/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :etzhayyim-lawyer-portal/entityId)
-    (:required [:etzhayyim-lawyer-portal/entityId :etzhayyim-lawyer-portal/manifestBrandName :etzhayyim-lawyer-portal/manifestFrozenAt :etzhayyim-lawyer-portal/manifestIsicCode :etzhayyim-lawyer-portal/manifestActive])
-    (:invariant "A BrandManifest with manifestFrozenAt set must have manifestActive=true and no subsequent mutations to manifestBrandName or manifestIsicCode")
-    (:meaning "Guarantees that the frozen BrandManifest cannot be modified after the freeze timestamp."))
+    (:required [:etzhayyim-lawyer-portal/entityId :etzhayyim-lawyer-portal/manifestDigest :etzhayyim-lawyer-portal/isFrozen :etzhayyim-lawyer-portal/frozenAt :etzhayyim-lawyer-portal/brandVersion])
+    (:invariant "A BrandManifest with isFrozen=true must have a non-null frozenAt and manifestDigest; no property mutation is permitted post-freeze.")
+    (:meaning "Guarantees that a frozen BrandManifest cannot be modified, preserving brand integrity across deployments."))
 
-  (relation :etzhayyim-lawyer-portal/matterHasDraft
+  (class :etzhayyim-lawyer-portal/DispatcherRelay
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :etzhayyim-lawyer-portal/entityId)
+    (:required [:etzhayyim-lawyer-portal/entityId :etzhayyim-lawyer-portal/relayHost :etzhayyim-lawyer-portal/isHealthy :etzhayyim-lawyer-portal/lastProbeAt :etzhayyim-lawyer-portal/probeLatencyMs])
+    (:invariant "No DispatcherRelay may route requests when egressPermitted=false; health probes are exempt from this restriction.")
+    (:meaning "Enforces the ADR-2608130100 egress posture by gating relay operations on the egressPermitted flag."))
+
+  (relation :etzhayyim-lawyer-portal/matterHasDrafts
     (:from :etzhayyim-lawyer-portal/MatterRecord)
     (:to :etzhayyim-lawyer-portal/DraftDocument)
     (:foreign-key :etzhayyim-lawyer-portal/entityId))
 
-  (relation :etzhayyim-lawyer-portal/matterHasGrant
+  (relation :etzhayyim-lawyer-portal/matterHasGrants
     (:from :etzhayyim-lawyer-portal/MatterRecord)
     (:to :etzhayyim-lawyer-portal/GrantRecord)
     (:foreign-key :etzhayyim-lawyer-portal/entityId))
 
-  (relation :etzhayyim-lawyer-portal/grantAuthorizesRelay
-    (:from :etzhayyim-lawyer-portal/GrantRecord)
-    (:to :etzhayyim-lawyer-portal/DispatcherRelay)
-    (:foreign-key :etzhayyim-lawyer-portal/entityId))
-
-  (relation :etzhayyim-lawyer-portal/brandManifestGovernsRelay
-    (:from :etzhayyim-lawyer-portal/BrandManifest)
-    (:to :etzhayyim-lawyer-portal/DispatcherRelay)
-    (:foreign-key :etzhayyim-lawyer-portal/entityId))
-
-  (relation :etzhayyim-lawyer-portal/draftBelongsToMatter
+  (relation :etzhayyim-lawyer-portal/draftValidatedByManifest
     (:from :etzhayyim-lawyer-portal/DraftDocument)
-    (:to :etzhayyim-lawyer-portal/MatterRecord)
+    (:to :etzhayyim-lawyer-portal/BrandManifest)
     (:foreign-key :etzhayyim-lawyer-portal/entityId))
+
+  (relation :etzhayyim-lawyer-portal/matterRoutedViaRelay
+    (:from :etzhayyim-lawyer-portal/MatterRecord)
+    (:to :etzhayyim-lawyer-portal/DispatcherRelay)
+    (:foreign-key :etzhayyim-lawyer-portal/entityId))
+
+  (relation :etzhayyim-lawyer-portal/grantScopedToManifest
+    (:from :etzhayyim-lawyer-portal/GrantRecord)
+    (:to :etzhayyim-lawyer-portal/BrandManifest)
+    (:foreign-key :etzhayyim-lawyer-portal/entityId))
+
+  (cross-relation :etzhayyim-lawyer-portal/etzhayyimLawyerPortalToRepositoryAnchor
+    (:from :etzhayyim-lawyer-portal/MatterRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :etzhayyim-lawyer-portal/repositoryAnchorId))
+
+  (cross-relation :etzhayyim-lawyer-portal/etzhayyimLawyerPortalToCanonicalParent
+    (:from :etzhayyim-lawyer-portal/MatterRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :etzhayyim-lawyer-portal/canonicalTargetId))
 
   (action :etzhayyim-lawyer-portal/open-matter
     (:target :etzhayyim-lawyer-portal/MatterRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new matter record with initial status set to open and records the opening timestamp."))
-
-  (action :etzhayyim-lawyer-portal/revoke-grant
-    (:target :etzhayyim-lawyer-portal/GrantRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks an existing grant record as revoked, immediately invalidating its authorization scope."))
+    (:meaning "Creates a new matter record and sets its status to open, initiating the legal matter lifecycle."))
 
   (action :etzhayyim-lawyer-portal/finalize-draft
     (:target :etzhayyim-lawyer-portal/DraftDocument)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a draft document as finalized, incrementing the version counter and recording the finalization timestamp."))
-
-  (action :etzhayyim-lawyer-portal/probe-relay-health
-    (:target :etzhayyim-lawyer-portal/DispatcherRelay)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Executes a health check against the dispatcher relay endpoint and updates the last health check timestamp and latency measurement."))
+    (:meaning "Marks a draft document as finalized, computing its validation digest and locking further edits."))
 
   (action :etzhayyim-lawyer-portal/freeze-brand-manifest
     (:target :etzhayyim-lawyer-portal/BrandManifest)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records the freeze timestamp on the brand manifest, locking the etzhayyim brand identity for this portal copy."))
+    (:meaning "Freezes the brand manifest making it immutable, recording the frozen timestamp and digest."))
+
+  (action :etzhayyim-lawyer-portal/revoke-grant
+    (:target :etzhayyim-lawyer-portal/GrantRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Revokes an active access grant, setting isRevoked to true and recording the revocation timestamp."))
+
+  (action :etzhayyim-lawyer-portal/probe-relay-health
+    (:target :etzhayyim-lawyer-portal/DispatcherRelay)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes a health probe against the dispatcher relay endpoint, updating health status and latency metrics."))
 
 )

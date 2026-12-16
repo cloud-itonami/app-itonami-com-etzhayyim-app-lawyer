@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-com-etzhayyim-app-lawyer
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.etzhayyimlawyerportal.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-com-etzhayyim-app-lawyer")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 8807)
+    (:md/sha256 "3e05d8dfd3679587b56f7b70bf7ddd327bdb5a0f7674f909d20cd8636367e7b5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 7736)
+    (:md/sha256 "14dfde40c55cd55d986015de934048763f1681a65d705d48e6fc8516b06ba611"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/adr/0001-lawyer-facade-boundary.md")
+    (:md/role :adr)
+    (:md/bytes 6877)
+    (:md/sha256 "077adff0195567ab92310f19f8192a6dd9dee6b58e9df11a8d7f6482aec32274"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 8109)
+    (:md/sha256 "6be703ddefb13d4137faebfc28db4c64529a18fdd23b569da7b0f4b29bd74152"))
+
+)

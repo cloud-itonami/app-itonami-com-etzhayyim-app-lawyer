@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeGrant {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,35 +47,47 @@ export namespace revokeGrant {
       nullable: false;
       type: 'string';
     };
-    grantExpiresAt: {
-      displayName: 'GrantExpiresAt';
+    grantedAt: {
+      displayName: 'GrantedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    grantIssuedAt: {
-      displayName: 'GrantIssuedAt';
+    grantedTo: {
+      displayName: 'GrantedTo';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
-    };
-    grantLevel: {
-      displayName: 'GrantLevel';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    grantRevoked: {
-      displayName: 'GrantRevoked';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     grantScope: {
       displayName: 'GrantScope';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    isRevoked: {
+      displayName: 'IsRevoked';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revokedAt: {
+      displayName: 'RevokedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +104,11 @@ export namespace revokeGrant {
   };
 
   /**
-   * Marks an existing grant record as revoked, immediately invalidating its authorization scope.
+   * Revokes an active access grant, setting isRevoked to true and recording the revocation timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +119,19 @@ export namespace revokeGrant {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly grantExpiresAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly grantedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly grantIssuedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly grantLevel?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly grantRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly grantedTo: ActionParam.PrimitiveType<'string'>;
 
     readonly grantScope: ActionParam.PrimitiveType<'string'>;
+
+    readonly isRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revokedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace revokeGrant {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an existing grant record as revoked, immediately invalidating its authorization scope.
+     * Revokes an active access grant, setting isRevoked to true and recording the revocation timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeGrant.Params,
@@ -132,29 +156,32 @@ export namespace revokeGrant {
 }
 
 /**
- * Marks an existing grant record as revoked, immediately invalidating its authorization scope.
+ * Revokes an active access grant, setting isRevoked to true and recording the revocation timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} grantExpiresAt
- * @param {ActionParam.PrimitiveType<"timestamp">} grantIssuedAt
- * @param {ActionParam.PrimitiveType<"integer">} [grantLevel]
- * @param {ActionParam.PrimitiveType<"boolean">} [grantRevoked]
+ * @param {ActionParam.PrimitiveType<"timestamp">} grantedAt
+ * @param {ActionParam.PrimitiveType<"string">} grantedTo
  * @param {ActionParam.PrimitiveType<"string">} grantScope
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [revokedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokeGrant extends ActionDefinition<revokeGrant.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeGrant';
-    description: 'Marks an existing grant record as revoked, immediately invalidating its authorization scope.';
+    description: 'Revokes an active access grant, setting isRevoked to true and recording the revocation timestamp.';
     displayName: 'Revoke Grant';
     modifiedEntities: {
       GrantRecord: {
