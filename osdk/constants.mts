@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.etzhayyimlawyerportal" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiComEtzhayyimAppLawyer" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Etzhayyim Lawyer Portal Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Governed ontology for the frozen etzhayyim-branded lawyer portal edge facade, modelling matters, grants, drafts, and the dispatcher relay boundary between the portal and the upstream dispatcher servic" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Governed ontology for the frozen etzhayyim-branded lawyer portal edge facade, covering matter records, draft documents, grant records, brand manifests, and dispatcher relay health." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "etzhayyimLawyerPortalToRepositoryAnchor",
+    "fromObject": "MatterRecord",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "etzhayyimLawyerPortalToCanonicalParent",
+    "fromObject": "MatterRecord",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 4 as const;
 export const SDK_PACKAGE_NAME = "@itonami/etzhayyim-lawyer-portal-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -18,30 +40,30 @@ export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
   "MatterRecord": "entityId",
-  "GrantRecord": "entityId",
   "DraftDocument": "entityId",
-  "DispatcherRelay": "entityId",
-  "BrandManifest": "entityId"
+  "GrantRecord": "entityId",
+  "BrandManifest": "entityId",
+  "DispatcherRelay": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "open-matter": {
     "objectType": "MatterRecord",
     "primaryKey": "entityId"
   },
-  "revoke-grant": {
-    "objectType": "GrantRecord",
-    "primaryKey": "entityId"
-  },
   "finalize-draft": {
     "objectType": "DraftDocument",
     "primaryKey": "entityId"
   },
-  "probe-relay-health": {
-    "objectType": "DispatcherRelay",
-    "primaryKey": "entityId"
-  },
   "freeze-brand-manifest": {
     "objectType": "BrandManifest",
+    "primaryKey": "entityId"
+  },
+  "revoke-grant": {
+    "objectType": "GrantRecord",
+    "primaryKey": "entityId"
+  },
+  "probe-relay-health": {
+    "objectType": "DispatcherRelay",
     "primaryKey": "entityId"
   }
 } as const;

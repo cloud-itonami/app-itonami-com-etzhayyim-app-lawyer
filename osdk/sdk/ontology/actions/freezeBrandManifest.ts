@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace freezeBrandManifest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    brandVersion: {
+      displayName: 'BrandVersion';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,34 +47,40 @@ export namespace freezeBrandManifest {
       nullable: false;
       type: 'string';
     };
+    frozenAt: {
+      displayName: 'FrozenAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    manifestActive: {
-      displayName: 'ManifestActive';
+    isFrozen: {
+      displayName: 'IsFrozen';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    manifestBrandName: {
-      displayName: 'ManifestBrandName';
+    manifestDigest: {
+      displayName: 'ManifestDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    manifestFrozenAt: {
-      displayName: 'ManifestFrozenAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
-    manifestIsicCode: {
-      displayName: 'ManifestIsicCode';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,9 +98,13 @@ export namespace freezeBrandManifest {
   };
 
   /**
-   * Records the freeze timestamp on the brand manifest, locking the etzhayyim brand identity for this portal copy.
+   * Freezes the brand manifest making it immutable, recording the frozen timestamp and digest.
    */
   export interface Params {
+    readonly brandVersion?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -91,15 +113,17 @@ export namespace freezeBrandManifest {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly frozenAt: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly manifestActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isFrozen: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly manifestBrandName: ActionParam.PrimitiveType<'string'>;
+    readonly manifestDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly manifestFrozenAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly manifestIsicCode: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace freezeBrandManifest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records the freeze timestamp on the brand manifest, locking the etzhayyim brand identity for this portal copy.
+     * Freezes the brand manifest making it immutable, recording the frozen timestamp and digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: freezeBrandManifest.Params,
@@ -124,28 +148,31 @@ export namespace freezeBrandManifest {
 }
 
 /**
- * Records the freeze timestamp on the brand manifest, locking the etzhayyim brand identity for this portal copy.
+ * Freezes the brand manifest making it immutable, recording the frozen timestamp and digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} [brandVersion]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} frozenAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [manifestActive]
- * @param {ActionParam.PrimitiveType<"string">} manifestBrandName
- * @param {ActionParam.PrimitiveType<"timestamp">} manifestFrozenAt
- * @param {ActionParam.PrimitiveType<"string">} manifestIsicCode
+ * @param {ActionParam.PrimitiveType<"boolean">} isFrozen
+ * @param {ActionParam.PrimitiveType<"string">} manifestDigest
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface freezeBrandManifest extends ActionDefinition<freezeBrandManifest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'freezeBrandManifest';
-    description: 'Records the freeze timestamp on the brand manifest, locking the etzhayyim brand identity for this portal copy.';
+    description: 'Freezes the brand manifest making it immutable, recording the frozen timestamp and digest.';
     displayName: 'Freeze Brand Manifest';
     modifiedEntities: {
       BrandManifest: {

@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DispatcherRelay } from './DispatcherRelay.js';
+import type { DraftDocument } from './DraftDocument.js';
+import type { GrantRecord } from './GrantRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +18,39 @@ import type {
 
 export namespace BrandManifest {
   export type PropertyKeys =
+    | 'brandVersion'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'frozenAt'
     | 'governanceStatus'
-    | 'manifestActive'
-    | 'manifestBrandName'
-    | 'manifestFrozenAt'
-    | 'manifestIsicCode'
+    | 'isFrozen'
+    | 'manifestDigest'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedRelays: DispatcherRelay.ObjectSet;
+    readonly scopingGrant: $SingleLinkAccessor<GrantRecord>;
+    readonly validatingDraft: $SingleLinkAccessor<DraftDocument>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BrandVersion'
+     */
+    readonly brandVersion: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,33 +78,39 @@ export namespace BrandManifest {
     /**
      *   property status: active
      *
+     *   display name: 'FrozenAt'
+     */
+    readonly frozenAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestActive'
+     *   display name: 'IsFrozen'
      */
-    readonly manifestActive: $PropType['boolean'] | undefined;
+    readonly isFrozen: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestBrandName'
+     *   display name: 'ManifestDigest'
      */
-    readonly manifestBrandName: $PropType['string'] | undefined;
+    readonly manifestDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestFrozenAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly manifestFrozenAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestIsicCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly manifestIsicCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +153,7 @@ export interface BrandManifest extends $ObjectTypeDefinition {
     strictProps: BrandManifest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BrandManifest';
-    description: 'The frozen brand manifest artifact that defines the etzhayyim brand identity for this portal copy.';
+    description: 'A frozen brand manifest artifact that locks the etzhayyim visual and structural identity for the portal.';
     displayName: 'Brand Manifest';
     icon: {
       type: 'blueprint';
@@ -139,18 +162,31 @@ export interface BrandManifest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedRelays: $ObjectMetadata.Link<DispatcherRelay, true>;
+      scopingGrant: $ObjectMetadata.Link<GrantRecord, false>;
+      validatingDraft: $ObjectMetadata.Link<DraftDocument, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BrandVersion'
+       */
+      brandVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,33 +214,39 @@ export interface BrandManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FrozenAt'
+       */
+      frozenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestActive'
+       *   display name: 'IsFrozen'
        */
-      manifestActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isFrozen: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestBrandName'
+       *   display name: 'ManifestDigest'
        */
-      manifestBrandName: $PropertyDef<'string', 'nullable', 'single'>;
+      manifestDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestFrozenAt'
+       *   display name: 'OntologyVerificationState'
        */
-      manifestFrozenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestIsicCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      manifestIsicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

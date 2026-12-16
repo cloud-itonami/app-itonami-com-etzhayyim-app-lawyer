@@ -2,7 +2,7 @@
   "actionTypes": {
     "finalize-draft": {
       "apiName": "finalize-draft",
-      "description": "Marks a draft document as finalized, incrementing the version counter and recording the finalization timestamp.",
+      "description": "Marks a draft document as finalized, computing its validation digest and locking further edits.",
       "displayName": "Finalize Draft",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -29,49 +38,13 @@
           "required": true,
           "typeClasses": []
         },
-        "draftCreatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DraftCreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "draftFinalized": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "DraftFinalized",
-          "required": false,
-          "typeClasses": []
-        },
-        "draftTitle": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DraftTitle",
-          "required": true,
-          "typeClasses": []
-        },
-        "draftUpdatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DraftUpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
         "draftVersion": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
           "displayName": "DraftVersion",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -153,6 +126,42 @@
               }
             }
           }
+        },
+        "isFinalized": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsFinalized",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastModifiedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastModifiedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
         },
         "updatedAt": {
           "dataType": {
@@ -178,7 +187,7 @@
     },
     "freeze-brand-manifest": {
       "apiName": "freeze-brand-manifest",
-      "description": "Records the freeze timestamp on the brand manifest, locking the etzhayyim brand identity for this portal copy.",
+      "description": "Freezes the brand manifest making it immutable, recording the frozen timestamp and digest.",
       "displayName": "Freeze Brand Manifest",
       "operations": [
         {
@@ -187,6 +196,24 @@
         }
       ],
       "parameters": {
+        "brandVersion": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "BrandVersion",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -241,6 +268,15 @@
             }
           }
         },
+        "frozenAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "FrozenAt",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -276,40 +312,40 @@
             }
           }
         },
-        "manifestActive": {
+        "isFrozen": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "ManifestActive",
+          "displayName": "IsFrozen",
+          "required": true,
+          "typeClasses": []
+        },
+        "manifestDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ManifestDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "manifestBrandName": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ManifestBrandName",
-          "required": true,
-          "typeClasses": []
-        },
-        "manifestFrozenAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ManifestFrozenAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "manifestIsicCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ManifestIsicCode",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,7 +372,7 @@
     },
     "open-matter": {
       "apiName": "open-matter",
-      "description": "Creates a new matter record with initial status set to open and records the opening timestamp.",
+      "description": "Creates a new matter record and sets its status to open, initiating the legal matter lifecycle.",
       "displayName": "Open Matter",
       "operations": [
         {
@@ -345,6 +381,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -434,39 +479,12 @@
             }
           }
         },
-        "matterCategory": {
+        "isUrgent": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "MatterCategory",
-          "required": true,
-          "typeClasses": []
-        },
-        "matterClosedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "MatterClosedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "matterOpenedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "MatterOpenedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "matterPriority": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "MatterPriority",
+          "displayName": "IsUrgent",
           "required": false,
           "typeClasses": []
         },
@@ -486,6 +504,42 @@
           "description": "",
           "displayName": "MatterTitle",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "openedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "OpenedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "priorityLevel": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PriorityLevel",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -512,7 +566,7 @@
     },
     "probe-relay-health": {
       "apiName": "probe-relay-health",
-      "description": "Executes a health check against the dispatcher relay endpoint and updates the last health check timestamp and latency measurement.",
+      "description": "Executes a health probe against the dispatcher relay endpoint, updating health status and latency metrics.",
       "displayName": "Probe Relay Health",
       "operations": [
         {
@@ -521,6 +575,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -610,48 +673,57 @@
             }
           }
         },
-        "relayActive": {
+        "isHealthy": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "RelayActive",
+          "displayName": "IsHealthy",
           "required": true,
           "typeClasses": []
         },
-        "relayEndpoint": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RelayEndpoint",
-          "required": true,
-          "typeClasses": []
-        },
-        "relayLastHealthCheck": {
+        "lastProbeAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RelayLastHealthCheck",
+          "displayName": "LastProbeAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "relayLatencyMs": {
+        "probeLatencyMs": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "RelayLatencyMs",
+          "displayName": "ProbeLatencyMs",
+          "required": false,
+          "typeClasses": []
+        },
+        "relayHost": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RelayHost",
           "required": true,
           "typeClasses": []
         },
-        "relayRequestCount": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RelayRequestCount",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -679,7 +751,7 @@
     },
     "revoke-grant": {
       "apiName": "revoke-grant",
-      "description": "Marks an existing grant record as revoked, immediately invalidating its authorization scope.",
+      "description": "Revokes an active access grant, setting isRevoked to true and recording the revocation timestamp.",
       "displayName": "Revoke Grant",
       "operations": [
         {
@@ -688,6 +760,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -777,42 +858,6 @@
             }
           }
         },
-        "grantExpiresAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "GrantExpiresAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "grantIssuedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "GrantIssuedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "grantLevel": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "GrantLevel",
-          "required": false,
-          "typeClasses": []
-        },
-        "grantRevoked": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "GrantRevoked",
-          "required": false,
-          "typeClasses": []
-        },
         "grantScope": {
           "dataType": {
             "type": "string"
@@ -820,6 +865,60 @@
           "description": "",
           "displayName": "GrantScope",
           "required": true,
+          "typeClasses": []
+        },
+        "grantedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "GrantedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "grantedTo": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GrantedTo",
+          "required": true,
+          "typeClasses": []
+        },
+        "isRevoked": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsRevoked",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "revokedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RevokedAt",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -847,117 +946,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-com-etzhayyim-app-lawyer under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BrandManifest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -966,11 +1057,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedRelays",
-          "cardinality": "MANY",
-          "displayName": "governedRelays",
-          "linkTypeRid": "ri.BrandManifest.brand-manifest-governs-relay.DispatcherRelay",
-          "objectTypeApiName": "DispatcherRelay",
+          "apiName": "validatingDraft",
+          "cardinality": "ONE",
+          "displayName": "validatingDraft",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DraftDocument.draft-validated-by-manifest.BrandManifest",
+          "objectTypeApiName": "DraftDocument",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "scopingGrant",
+          "cardinality": "ONE",
+          "displayName": "scopingGrant",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.GrantRecord.grant-scoped-to-manifest.BrandManifest",
+          "objectTypeApiName": "GrantRecord",
           "status": "ACTIVE"
         }
       ],
@@ -978,7 +1079,7 @@
         "aliases": [],
         "apiName": "BrandManifest",
         "datasources": [],
-        "description": "The frozen brand manifest artifact that defines the etzhayyim brand identity for this portal copy.",
+        "description": "A frozen brand manifest artifact that locks the etzhayyim visual and structural identity for the portal.",
         "displayName": "Brand Manifest",
         "icon": {
           "color": "#2D72D2",
@@ -988,6 +1089,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "brandVersion": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "BrandVersion",
+            "rid": "ri.BrandManifest.brandVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BrandManifest.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1036,6 +1161,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "frozenAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "FrozenAt",
+            "rid": "ri.BrandManifest.frozenAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1048,48 +1185,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "manifestActive": {
+          "isFrozen": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "ManifestActive",
-            "rid": "ri.BrandManifest.manifestActive",
+            "displayName": "IsFrozen",
+            "rid": "ri.BrandManifest.isFrozen",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "manifestBrandName": {
+          "manifestDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ManifestBrandName",
-            "rid": "ri.BrandManifest.manifestBrandName",
+            "displayName": "ManifestDigest",
+            "rid": "ri.BrandManifest.manifestDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "manifestFrozenAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ManifestFrozenAt",
-            "rid": "ri.BrandManifest.manifestFrozenAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "manifestIsicCode": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ManifestIsicCode",
-            "rid": "ri.BrandManifest.manifestIsicCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BrandManifest.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BrandManifest.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1130,7 +1267,7 @@
     "DispatcherRelay": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1139,21 +1276,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "authorizingGrant",
+          "apiName": "routedMatter",
           "cardinality": "ONE",
-          "displayName": "authorizingGrant",
+          "displayName": "routedMatter",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GrantRecord.grant-authorizes-relay.DispatcherRelay",
-          "objectTypeApiName": "GrantRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "governingManifest",
-          "cardinality": "ONE",
-          "displayName": "governingManifest",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BrandManifest.brand-manifest-governs-relay.DispatcherRelay",
-          "objectTypeApiName": "BrandManifest",
+          "linkTypeRid": "ri.MatterRecord.matter-routed-via-relay.DispatcherRelay",
+          "objectTypeApiName": "MatterRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1161,7 +1289,7 @@
         "aliases": [],
         "apiName": "DispatcherRelay",
         "datasources": [],
-        "description": "The edge facade relay boundary that forwards /xrpc requests to dispatcher.etzhayyim.com without local judgment.",
+        "description": "The edge relay endpoint that proxies requests to dispatcher.etzhayyim.com, with health probe tracking.",
         "displayName": "Dispatcher Relay",
         "icon": {
           "color": "#2D72D2",
@@ -1171,6 +1299,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DispatcherRelay.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1231,60 +1371,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "relayActive": {
+          "isHealthy": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "RelayActive",
-            "rid": "ri.DispatcherRelay.relayActive",
+            "displayName": "IsHealthy",
+            "rid": "ri.DispatcherRelay.isHealthy",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "relayEndpoint": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "RelayEndpoint",
-            "rid": "ri.DispatcherRelay.relayEndpoint",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "relayLastHealthCheck": {
+          "lastProbeAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RelayLastHealthCheck",
-            "rid": "ri.DispatcherRelay.relayLastHealthCheck",
+            "displayName": "LastProbeAt",
+            "rid": "ri.DispatcherRelay.lastProbeAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "relayLatencyMs": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DispatcherRelay.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "probeLatencyMs": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "RelayLatencyMs",
-            "rid": "ri.DispatcherRelay.relayLatencyMs",
+            "displayName": "ProbeLatencyMs",
+            "rid": "ri.DispatcherRelay.probeLatencyMs",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "relayRequestCount": {
+          "relayHost": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RelayRequestCount",
-            "rid": "ri.DispatcherRelay.relayRequestCount",
+            "displayName": "RelayHost",
+            "rid": "ri.DispatcherRelay.relayHost",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DispatcherRelay.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1325,7 +1477,7 @@
     "DraftDocument": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1338,16 +1490,16 @@
           "cardinality": "ONE",
           "displayName": "parentMatter",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MatterRecord.matter-has-draft.DraftDocument",
+          "linkTypeRid": "ri.MatterRecord.matter-has-drafts.DraftDocument",
           "objectTypeApiName": "MatterRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "parentMatters",
+          "apiName": "validatedManifests",
           "cardinality": "MANY",
-          "displayName": "parentMatters",
-          "linkTypeRid": "ri.DraftDocument.draft-belongs-to-matter.MatterRecord",
-          "objectTypeApiName": "MatterRecord",
+          "displayName": "validatedManifests",
+          "linkTypeRid": "ri.DraftDocument.draft-validated-by-manifest.BrandManifest",
+          "objectTypeApiName": "BrandManifest",
           "status": "ACTIVE"
         }
       ],
@@ -1355,7 +1507,7 @@
         "aliases": [],
         "apiName": "DraftDocument",
         "datasources": [],
-        "description": "A draft artifact produced within the portal, pending review or relay to the dispatcher.",
+        "description": "A working draft artifact associated with a matter, subject to finalize-before-freeze governance.",
         "displayName": "Draft Document",
         "icon": {
           "color": "#2D72D2",
@@ -1365,6 +1517,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DraftDocument.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1383,54 +1547,6 @@
             },
             "displayName": "DraftContent",
             "rid": "ri.DraftDocument.draftContent",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "draftCreatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DraftCreatedAt",
-            "rid": "ri.DraftDocument.draftCreatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "draftFinalized": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "DraftFinalized",
-            "rid": "ri.DraftDocument.draftFinalized",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "draftTitle": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DraftTitle",
-            "rid": "ri.DraftDocument.draftTitle",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "draftUpdatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DraftUpdatedAt",
-            "rid": "ri.DraftDocument.draftUpdatedAt",
             "status": {
               "type": "active"
             },
@@ -1497,6 +1613,54 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isFinalized": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsFinalized",
+            "rid": "ri.DraftDocument.isFinalized",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastModifiedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastModifiedAt",
+            "rid": "ri.DraftDocument.lastModifiedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DraftDocument.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DraftDocument.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1531,7 +1695,7 @@
     "GrantRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1544,16 +1708,16 @@
           "cardinality": "ONE",
           "displayName": "parentMatter",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MatterRecord.matter-has-grant.GrantRecord",
+          "linkTypeRid": "ri.MatterRecord.matter-has-grants.GrantRecord",
           "objectTypeApiName": "MatterRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "authorizedRelays",
+          "apiName": "scopedManifests",
           "cardinality": "MANY",
-          "displayName": "authorizedRelays",
-          "linkTypeRid": "ri.GrantRecord.grant-authorizes-relay.DispatcherRelay",
-          "objectTypeApiName": "DispatcherRelay",
+          "displayName": "scopedManifests",
+          "linkTypeRid": "ri.GrantRecord.grant-scoped-to-manifest.BrandManifest",
+          "objectTypeApiName": "BrandManifest",
           "status": "ACTIVE"
         }
       ],
@@ -1561,7 +1725,7 @@
         "aliases": [],
         "apiName": "GrantRecord",
         "datasources": [],
-        "description": "An authorization grant issued through the portal, controlling access to matter resources via the dispatcher relay.",
+        "description": "An access grant record controlling who may view or act on a matter, with revocation capability.",
         "displayName": "Grant Record",
         "icon": {
           "color": "#2D72D2",
@@ -1571,6 +1735,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GrantRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1631,60 +1807,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "grantExpiresAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "GrantExpiresAt",
-            "rid": "ri.GrantRecord.grantExpiresAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "grantIssuedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "GrantIssuedAt",
-            "rid": "ri.GrantRecord.grantIssuedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "grantLevel": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "GrantLevel",
-            "rid": "ri.GrantRecord.grantLevel",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "grantRevoked": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "GrantRevoked",
-            "rid": "ri.GrantRecord.grantRevoked",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "grantScope": {
             "dataType": {
               "type": "string"
             },
             "displayName": "GrantScope",
             "rid": "ri.GrantRecord.grantScope",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "grantedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "GrantedAt",
+            "rid": "ri.GrantRecord.grantedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "grantedTo": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GrantedTo",
+            "rid": "ri.GrantRecord.grantedTo",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isRevoked": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsRevoked",
+            "rid": "ri.GrantRecord.isRevoked",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GrantRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GrantRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "revokedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RevokedAt",
+            "rid": "ri.GrantRecord.revokedAt",
             "status": {
               "type": "active"
             },
@@ -1725,7 +1925,7 @@
     "MatterRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1737,7 +1937,7 @@
           "apiName": "draftDocuments",
           "cardinality": "MANY",
           "displayName": "draftDocuments",
-          "linkTypeRid": "ri.MatterRecord.matter-has-draft.DraftDocument",
+          "linkTypeRid": "ri.MatterRecord.matter-has-drafts.DraftDocument",
           "objectTypeApiName": "DraftDocument",
           "status": "ACTIVE"
         },
@@ -1745,17 +1945,34 @@
           "apiName": "grantRecords",
           "cardinality": "MANY",
           "displayName": "grantRecords",
-          "linkTypeRid": "ri.MatterRecord.matter-has-grant.GrantRecord",
+          "linkTypeRid": "ri.MatterRecord.matter-has-grants.GrantRecord",
           "objectTypeApiName": "GrantRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "childDrafts",
+          "apiName": "relayEndpoints",
+          "cardinality": "MANY",
+          "displayName": "relayEndpoints",
+          "linkTypeRid": "ri.MatterRecord.matter-routed-via-relay.DispatcherRelay",
+          "objectTypeApiName": "DispatcherRelay",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "childDrafts",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DraftDocument.draft-belongs-to-matter.MatterRecord",
-          "objectTypeApiName": "DraftDocument",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.etzhayyim-lawyer-portal-to-repository-anchor.MatterRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.etzhayyim-lawyer-portal-to-canonical-parent.MatterRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1763,7 +1980,7 @@
         "aliases": [],
         "apiName": "MatterRecord",
         "datasources": [],
-        "description": "A legal matter tracked through the portal, representing a case or engagement that flows through the dispatcher relay.",
+        "description": "A legal matter tracked through the etzhayyim lawyer portal, representing the full lifecycle from intake to resolution.",
         "displayName": "Matter Record",
         "icon": {
           "color": "#2D72D2",
@@ -1773,6 +1990,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MatterRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1833,48 +2062,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "matterCategory": {
+          "isUrgent": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "MatterCategory",
-            "rid": "ri.MatterRecord.matterCategory",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "matterClosedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "MatterClosedAt",
-            "rid": "ri.MatterRecord.matterClosedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "matterOpenedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "MatterOpenedAt",
-            "rid": "ri.MatterRecord.matterOpenedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "matterPriority": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "MatterPriority",
-            "rid": "ri.MatterRecord.matterPriority",
+            "displayName": "IsUrgent",
+            "rid": "ri.MatterRecord.isUrgent",
             "status": {
               "type": "active"
             },
@@ -1899,6 +2092,54 @@
             },
             "displayName": "MatterTitle",
             "rid": "ri.MatterRecord.matterTitle",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MatterRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "openedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "OpenedAt",
+            "rid": "ri.MatterRecord.openedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "priorityLevel": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "PriorityLevel",
+            "rid": "ri.MatterRecord.priorityLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MatterRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1935,54 +2176,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "etzhayyimLawyerPortalGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "etzhayyimLawyerPortalGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.etzhayyim-lawyer-portal-to-repository-anchor.MatterRecord",
+          "objectTypeApiName": "MatterRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "etzhayyimLawyerPortalDomainItems",
+          "cardinality": "MANY",
+          "displayName": "etzhayyimLawyerPortalDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.etzhayyim-lawyer-portal-to-canonical-parent.MatterRecord",
+          "objectTypeApiName": "MatterRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiComEtzhayyimAppLawyer",
-    "description": "Governed ontology for the frozen etzhayyim-branded lawyer portal edge facade, modelling matters, grants, drafts, and the dispatcher relay boundary between the portal and the upstream dispatcher servic",
+    "description": "Governed ontology for the frozen etzhayyim-branded lawyer portal edge facade, covering matter records, draft documents, grant records, brand manifests, and dispatcher relay health.",
     "displayName": "Etzhayyim Lawyer Portal Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-com-etzhayyim-app-lawy-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace probeRelayHealth {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,35 +47,41 @@ export namespace probeRelayHealth {
       nullable: false;
       type: 'string';
     };
-    relayActive: {
-      displayName: 'RelayActive';
+    isHealthy: {
+      displayName: 'IsHealthy';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    relayEndpoint: {
-      displayName: 'RelayEndpoint';
+    lastProbeAt: {
+      displayName: 'LastProbeAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    probeLatencyMs: {
+      displayName: 'ProbeLatencyMs';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    relayHost: {
+      displayName: 'RelayHost';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    relayLastHealthCheck: {
-      displayName: 'RelayLastHealthCheck';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    relayLatencyMs: {
-      displayName: 'RelayLatencyMs';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    relayRequestCount: {
-      displayName: 'RelayRequestCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +98,11 @@ export namespace probeRelayHealth {
   };
 
   /**
-   * Executes a health check against the dispatcher relay endpoint and updates the last health check timestamp and latency measurement.
+   * Executes a health probe against the dispatcher relay endpoint, updating health status and latency metrics.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +113,17 @@ export namespace probeRelayHealth {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly relayActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly isHealthy: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly relayEndpoint: ActionParam.PrimitiveType<'string'>;
+    readonly lastProbeAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly relayLastHealthCheck?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly relayLatencyMs: ActionParam.PrimitiveType<'double'>;
+    readonly probeLatencyMs?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly relayRequestCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly relayHost: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace probeRelayHealth {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Executes a health check against the dispatcher relay endpoint and updates the last health check timestamp and latency measurement.
+     * Executes a health probe against the dispatcher relay endpoint, updating health status and latency metrics.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: probeRelayHealth.Params,
@@ -132,29 +148,31 @@ export namespace probeRelayHealth {
 }
 
 /**
- * Executes a health check against the dispatcher relay endpoint and updates the last health check timestamp and latency measurement.
+ * Executes a health probe against the dispatcher relay endpoint, updating health status and latency metrics.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} relayActive
- * @param {ActionParam.PrimitiveType<"string">} relayEndpoint
- * @param {ActionParam.PrimitiveType<"timestamp">} [relayLastHealthCheck]
- * @param {ActionParam.PrimitiveType<"double">} relayLatencyMs
- * @param {ActionParam.PrimitiveType<"integer">} [relayRequestCount]
+ * @param {ActionParam.PrimitiveType<"boolean">} isHealthy
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastProbeAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} [probeLatencyMs]
+ * @param {ActionParam.PrimitiveType<"string">} relayHost
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface probeRelayHealth extends ActionDefinition<probeRelayHealth.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'probeRelayHealth';
-    description: 'Executes a health check against the dispatcher relay endpoint and updates the last health check timestamp and latency measurement.';
+    description: 'Executes a health probe against the dispatcher relay endpoint, updating health status and latency metrics.';
     displayName: 'Probe Relay Health';
     modifiedEntities: {
       DispatcherRelay: {

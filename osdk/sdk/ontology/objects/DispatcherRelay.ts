@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GrantRecord } from './GrantRecord.js';
-import type { BrandManifest } from './BrandManifest.js';
+import type { MatterRecord } from './MatterRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,32 @@ import type {
 
 export namespace DispatcherRelay {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'relayActive'
-    | 'relayEndpoint'
-    | 'relayLastHealthCheck'
-    | 'relayLatencyMs'
-    | 'relayRequestCount'
+    | 'isHealthy'
+    | 'lastProbeAt'
+    | 'ontologyVerificationState'
+    | 'probeLatencyMs'
+    | 'relayHost'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authorizingGrant: $SingleLinkAccessor<GrantRecord>;
-    readonly governingManifest: $SingleLinkAccessor<BrandManifest>;
+    readonly routedMatter: $SingleLinkAccessor<MatterRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +76,39 @@ export namespace DispatcherRelay {
     /**
      *   property status: active
      *
-     *   display name: 'RelayActive'
+     *   display name: 'IsHealthy'
      */
-    readonly relayActive: $PropType['boolean'] | undefined;
+    readonly isHealthy: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RelayEndpoint'
+     *   display name: 'LastProbeAt'
      */
-    readonly relayEndpoint: $PropType['string'] | undefined;
+    readonly lastProbeAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RelayLastHealthCheck'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly relayLastHealthCheck: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RelayLatencyMs'
+     *   display name: 'ProbeLatencyMs'
      */
-    readonly relayLatencyMs: $PropType['double'] | undefined;
+    readonly probeLatencyMs: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RelayRequestCount'
+     *   display name: 'RelayHost'
      */
-    readonly relayRequestCount: $PropType['integer'] | undefined;
+    readonly relayHost: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +151,7 @@ export interface DispatcherRelay extends $ObjectTypeDefinition {
     strictProps: DispatcherRelay.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DispatcherRelay';
-    description: 'The edge facade relay boundary that forwards /xrpc requests to dispatcher.etzhayyim.com without local judgment.';
+    description: 'The edge relay endpoint that proxies requests to dispatcher.etzhayyim.com, with health probe tracking.';
     displayName: 'Dispatcher Relay';
     icon: {
       type: 'blueprint';
@@ -148,19 +160,24 @@ export interface DispatcherRelay extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizingGrant: $ObjectMetadata.Link<GrantRecord, false>;
-      governingManifest: $ObjectMetadata.Link<BrandManifest, false>;
+      routedMatter: $ObjectMetadata.Link<MatterRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +211,39 @@ export interface DispatcherRelay extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RelayActive'
+       *   display name: 'IsHealthy'
        */
-      relayActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RelayEndpoint'
+       *   display name: 'LastProbeAt'
        */
-      relayEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
+      lastProbeAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RelayLastHealthCheck'
+       *   display name: 'OntologyVerificationState'
        */
-      relayLastHealthCheck: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RelayLatencyMs'
+       *   display name: 'ProbeLatencyMs'
        */
-      relayLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
+      probeLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RelayRequestCount'
+       *   display name: 'RelayHost'
        */
-      relayRequestCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      relayHost: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
